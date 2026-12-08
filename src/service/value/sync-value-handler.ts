@@ -30,9 +30,10 @@ export class SyncValueHandler extends ValueHandlerBase {
                     .map(r => {
                         return {
                             valueType: r,
-                            count: ctx.value.count
+                            count: ctx.value.count,
+                            source: ctx.value.source
                         };
-                    })
+                    });
                 if (updateValues.length)
                     await ctx.valueService.update(updateValues);
             }
@@ -42,9 +43,10 @@ export class SyncValueHandler extends ValueHandlerBase {
                     .map(r => {
                         return {
                             valueType: r,
-                            count: ctx.value.count
+                            count: ctx.value.count,
+                            source: ctx.value.source
                         };
-                    })
+                    });
                 if (updateValues.length)
                     await ctx.valueService.update(updateValues);
             } else if (ctx.value.count < 0) {
@@ -52,14 +54,15 @@ export class SyncValueHandler extends ValueHandlerBase {
                     .map(r => {
                         return {
                             valueType: r,
-                            count: Math.abs(ctx.value.count)
+                            count: Math.abs(ctx.value.count),
+                            source: ctx.value.source
                         };
-                    })
+                    });
                 if (updateValues.length)
                     await ctx.valueService.update(updateValues);
             }
         }
-        
+
         await this.next?.updateHandle(ctx);
     }
 }
