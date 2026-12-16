@@ -32,15 +32,32 @@ export function koaLogOption(logOption: LogOption): KoaOption {
 
                 if (ctx.body instanceof Stream) {
                     // 流式响应：等待流结束后再记录，响应时间为流完全结束的时间
+                    const body = ctx.body;
                     log.addField('response', '[stream]');
-                    ctx.body.on('end', () => {
-                        const timeDiff = Date.now() - beginOn;
-                        log.addField('timeDiff', timeDiff).debug();
-                    });
-                    ctx.body.on('error', (err) => {
-                        const timeDiff = Date.now() - beginOn;
-                        log.addField('timeDiff', timeDiff).error(err);
-                    });
+                    let finished = false;
+                    const finish = (err?: any) => {
+                        if (finished)
+                            return;
+                        finished = true;
+                        body.off('end', onEnd);
+                        body.off('close', onClose);
+                        body.off('error', onError);
+
+                        log.addField('timeDiff', Date.now() - beginOn);
+                        log.addField('stream', true);
+                        if (ctx.state.streamSummary !== undefined)
+                            log.addField('streamSummary', ctx.state.streamSummary);
+                        if (err)
+                            log.error(err);
+                        else
+                            log.debug();
+                    };
+                    const onEnd = () => finish();
+                    const onClose = () => finish();
+                    const onError = (err: any) => finish(err);
+                    body.on('end', onEnd);
+                    body.on('close', onClose);
+                    body.on('error', onError);
                 } else {
                     const timeDiff = Date.now() - beginOn;
                     log.addField('timeDiff', timeDiff);

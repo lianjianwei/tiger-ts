@@ -8,6 +8,7 @@ import { Type } from './type';
 export type BaseState = {
     log?: ILog;
     originResponse?: any;
+    streamSummary?: any;
 };
 
 export type RouterContext<T = any, S = any> = KoaRouterContgext<S> & {
@@ -15,6 +16,10 @@ export type RouterContext<T = any, S = any> = KoaRouterContgext<S> & {
         body?: T;
         files?: Files;
     };
+    /**
+     * 流式路由的取消信号，客户端断开时触发 abort
+     */
+    signal?: AbortSignal;
 };
 
 export type HttpMethod = 'GET' | 'POST' | 'DELETE' | 'PUT' | 'ALL' | 'HEAD' | 'OPTIONS';
@@ -43,7 +48,7 @@ export type ApiOption = Partial<{
     middlewares: Type<IApiMiddleware>[];
     /**
      * 是否为流式输出（SSE），适用于 AI 对话等场景
-     * 若为 true，call 方法应返回 Readable 或 AsyncIterable
+     * 若为 true，call 方法应返回 Readable、ReadableStream 或 AsyncIterable，框架会统一归一化为 Node Readable
      */
     stream: boolean;
     /**

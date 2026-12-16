@@ -57,6 +57,7 @@ npm install tiger-ts
 ### API
 
 * [API 定义](./docs/api.md)
+* [SSE 流式接口](./docs/sse.md)
 
 ### 数据库
 

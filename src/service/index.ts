@@ -14,6 +14,7 @@ export * from './mongo';
 export * from './parser';
 export * from './redis';
 export * from './sequelize';
+export * from './sse';
 export * from './string-generator';
 export * from './value';
 export * from './yaml';
